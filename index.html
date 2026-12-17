@@ -5,92 +5,344 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Classifiche Live - Gara Roller</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 15px; background: #f0f2f5; color: #1c1e21; min-height: 100vh; display: flex; flex-direction: column; box-sizing: border-box; }
-        .main-content { flex: 1; }
-        
-        header { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-align: center; margin-bottom: 15px; }
-        .header-logos-grid { display: none; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--club-logo-gap, 16px); margin-bottom: 10px; }
-        .header-logos-grid img { max-height: var(--club-logo-max-h, 85px); max-width: var(--club-logo-max-w, 272px); object-fit: contain; }
-        h1 { margin: 0; font-size: 1.4rem; color: #111; line-height: 1.25; }
-        .sottotitolo { font-size: 0.92rem; color: #495057; font-weight: 500; margin-top: 4px; display: none; }
-        .aggiornamento { font-size: 0.8rem; color: #6c757d; margin-top: 8px; padding-top: 6px; border-top: 1px solid #f0f0f0; }
-        
-        .local-fallback { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 15px; display: none; }
-        .local-fallback button { background: #007bff; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; font-size: 0.95rem; cursor: pointer; margin-top: 10px; }
-        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background: #f0f2f5;
+            color: #1c1e21;
+            min-height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+        .main-content {
+            flex: 1;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+        header { text-align: center; margin-bottom: 16px; }
+        .header-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .header-logos img {
+            object-fit: contain;
+            display: block;
+            border-radius: 6px;
+        }
+        h1 { margin: 0; font-size: 1.45rem; line-height: 1.2; }
+        .sottotitolo { font-size: 0.95rem; color: #495057; margin-top: 4px; font-weight: 500; }
+        .aggiornamento { font-size: 0.82rem; color: #65676b; margin-top: 5px; }
+
+        .refresh-bar {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #495057;
+        }
+        .refresh-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e9ecef;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .refresh-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #198754;
+            display: inline-block;
+        }
+        .refresh-dot.paused {
+            background: #6c757d;
+        }
+        .refresh-dot.loading {
+            background: #0d6efd;
+        }
+        .refresh-btn {
+            background: white;
+            border: 1px solid #ced4da;
+            color: #212529;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .refresh-btn:hover {
+            background: #f8f9fa;
+        }
+
+        .update-alert {
+            display: none;
+            background: #d1e7dd;
+            border: 1px solid #badbcc;
+            color: #0f5132;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 6px rgba(15, 81, 50, 0.12);
+        }
+        .update-alert.visible {
+            display: flex;
+        }
+        .update-alert-close {
+            background: transparent;
+            border: none;
+            color: #0f5132;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+        }
+
+        .local-fallback {
+            display: none;
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #664d03;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.92rem;
+        }
+        .local-btn {
+            display: inline-block;
+            margin-top: 8px;
+            background: #0d6efd;
+            color: white;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            font-size: 0.95rem;
+        }
+
         .tabs-cat { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #ddd; }
         .cat-btn { background: white; border: 1px solid #ccc; padding: 9px 16px; border-radius: 20px; font-weight: bold; white-space: nowrap; cursor: pointer; font-size: 0.95rem; }
         .cat-btn.active { background: #212529; color: white; border-color: #212529; }
 
-        .tabs-spec { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px; }
+        .tabs-spec { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
         .spec-btn { background: #e9ecef; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; white-space: nowrap; cursor: pointer; font-size: 0.9rem; color: #333; }
         .spec-btn.active { background: #007bff; color: white; }
         .spec-btn.comb-btn.active { background: #d4af37; color: #111; }
 
-        .search-box { width: 100%; box-sizing: border-box; padding: 11px; border: 1px solid #ccc; border-radius: 10px; font-size: 16px; margin-bottom: 15px; display: none; }
-        
+        .comb-info-banner {
+            background: #fff8dc;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .search-box { width: 100%; box-sizing: border-box; padding: 11px; border: 1px solid #ccc; border-radius: 10px; font-size: 16px; margin-bottom: 15px; }
+
         .card { background: white; padding: 14px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; }
-        .card.incomplete { opacity: 0.65; }
+        .card.incomplete { opacity: 0.68; }
         .card.dsq-card { background: #fff5f5; border: 1px solid #f5c2c7; }
-        .pos { font-size: 1.3rem; font-weight: 800; width: 46px; color: #007bff; }
+        .pos { font-size: 1.3rem; font-weight: 800; width: 46px; color: #007bff; text-align: center; margin-right: 6px; flex-shrink: 0; }
         .pos.gold { color: #d4af37; }
         .pos.silver { color: #8a9597; }
         .pos.bronze { color: #cd7f32; }
-        .pos.dsq-pos { color: #dc3545; font-size: 1.05rem; }
-        .info { flex-grow: 1; padding-right: 10px; }
-        .nome-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .pos.dsq-pos { color: #dc3545; font-size: 1rem; }
+        .info { flex-grow: 1; padding-right: 10px; min-width: 0; }
+        .nome-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .bib { background: #e9ecef; color: #333; font-size: 0.8rem; font-weight: bold; padding: 2px 6px; border-radius: 5px; }
-        .nome { font-weight: bold; font-size: 1.1rem; }
-        .pen-tag { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; font-size: 0.75rem; font-weight: bold; padding: 1px 6px; border-radius: 5px; }
+        .nome { font-weight: bold; font-size: 1.08rem; }
+        .pen-badge { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; font-size: 0.75rem; font-weight: bold; padding: 1px 6px; border-radius: 5px; }
         .detail { font-size: 0.8rem; color: #65676b; margin-top: 4px; line-height: 1.35; }
-        .tempo { font-size: 1.18rem; font-weight: bold; background: #e7f3ff; color: #0056b3; padding: 6px 11px; border-radius: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .tempo { font-size: 1.15rem; font-weight: bold; background: #e7f3ff; color: #0056b3; padding: 6px 11px; border-radius: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .tempo.comb-time { background: #fff8dc; color: #856404; border: 1px solid #ffeeba; }
         .tempo.dsq-time { background: #dc3545; color: white; }
 
-        /* Footer Partner / Sponsor ridimensionabile */
-        footer.sponsors-footer { background: white; border-radius: 12px; padding: var(--footer-pad, 18px); margin-top: 25px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: none; }
-        .sponsors-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #6c757d; font-weight: 700; margin-bottom: 12px; }
-        .sponsors-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sponsor-gap, 20px); }
-        .sponsors-grid img { max-height: var(--sponsor-max-h, 56px); max-width: var(--sponsor-max-w, 180px); object-fit: contain; }
+        .sponsor-footer {
+            width: 100%;
+            max-width: 780px;
+            margin: 26px auto 4px auto;
+            padding: 14px 12px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .sponsor-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #6c757d;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .sponsor-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 16px 22px;
+        }
+        .sponsor-grid img {
+            object-fit: contain;
+            display: block;
+        }
     </style>
 </head>
 <body>
 
 <div class="main-content">
     <header>
-        <div class="header-logos-grid" id="headerLogosGrid"></div>
-        <h1 id="titoloEvento">🛼 Classifiche Gara Roller</h1>
-        <div class="sottotitolo" id="sottotitoloEvento"></div>
+        <div id="headerLogos" class="header-logos" style="display:none;"></div>
+        <h1 id="titoloEvento">Classifiche Gara Roller</h1>
+        <div id="sottotitoloEvento" class="sottotitolo" style="display:none;"></div>
         <div class="aggiornamento" id="infoAggiornamento">Caricamento...</div>
+        <div class="refresh-bar" id="refreshBar">
+            <span class="refresh-pill">
+                <span class="refresh-dot" id="refreshDot"></span>
+                <span id="refreshStatus">Auto 60s</span>
+            </span>
+            <button type="button" class="refresh-btn" id="manualRefreshBtn">↻ Aggiorna ora</button>
+            <button type="button" class="refresh-btn" id="toggleAutoRefreshBtn">Pausa</button>
+        </div>
     </header>
 
-    <div class="local-fallback" id="localFallbackBox">
-        <div id="fallbackMsg">Modalità anteprima locale rilevata (il browser blocca il caricamento automatico da disco).</div>
-        <input type="file" id="manualJsonInput" accept=".json" style="display:none;">
-        <button onclick="document.getElementById('manualJsonInput').click()">📂 Seleziona classifica.json</button>
+    <div class="update-alert" id="updateAlert" role="status" aria-live="polite">
+        <span id="updateAlertText">Nuovi tempi disponibili!</span>
+        <button type="button" class="update-alert-close" id="closeUpdateAlertBtn" aria-label="Chiudi avviso">✕</button>
+    </div>
+
+    <div class="local-fallback" id="localFallback">
+        <div>Modalit&agrave; anteprima locale rilevata (il browser blocca il caricamento automatico da disco).</div>
+        <input type="file" id="jsonFilePicker" accept=".json" style="display:none;">
+        <button class="local-btn" onclick="document.getElementById('jsonFilePicker').click()">📂 Seleziona classifica.json</button>
     </div>
 
     <div class="tabs-cat" id="tabsCategorie"></div>
     <div class="tabs-spec" id="tabsSpecialita"></div>
+    <div id="combInfoBanner" class="comb-info-banner" style="display:none;"></div>
     <input type="text" class="search-box" id="cercaAtleta" placeholder="🔍 Cerca atleta o numero pettorina...">
     <div id="listaRisultati"></div>
 </div>
 
-<footer class="sponsors-footer" id="sponsorsFooter">
-    <div class="sponsors-title">Partner & Sponsor</div>
-    <div class="sponsors-grid" id="sponsorsGrid"></div>
+<footer class="sponsor-footer" id="sponsorFooter" style="display:none;">
+    <div class="sponsor-title">Partner &amp; Sponsor</div>
+    <div class="sponsor-grid" id="sponsorGrid"></div>
 </footer>
 
 <script>
+const INTERVALLO_AGGIORNAMENTO_SEC = 60;
+const DURATA_AVVISO_MS = 8000;
+
 let datiGara = {};
 let catAttiva = "";
 let vistaAttiva = "";
+let autoRefreshAttivo = window.location.protocol !== 'file:';
+let secondiRimanenti = INTERVALLO_AGGIORNAMENTO_SEC;
+let timerId = null;
+let avvisoTimerId = null;
+let richiestaInCorso = false;
+let ultimoPayloadRaw = "";
 
-function inizializzaDati(data) {
-    if (data.titoloEvento) {
-        document.getElementById('titoloEvento').innerText = data.titoloEvento;
-        document.title = data.titoloEvento;
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function getSpecialitaCombinata(catData) {
+    if (Array.isArray(catData.specialitaCombinata) && catData.specialitaCombinata.length > 0) {
+        return catData.specialitaCombinata;
     }
+    return Object.keys(catData.specialita || {});
+}
+
+function mostraAvvisoAggiornamento(oraAggiornamento) {
+    const alertEl = document.getElementById('updateAlert');
+    const textEl = document.getElementById('updateAlertText');
+    textEl.textContent = oraAggiornamento
+        ? `Classifica aggiornata alle ore ${oraAggiornamento}`
+        : 'Nuovi tempi caricati!';
+    alertEl.classList.add('visible');
+
+    if (avvisoTimerId !== null) {
+        clearTimeout(avvisoTimerId);
+    }
+    avvisoTimerId = setTimeout(() => {
+        alertEl.classList.remove('visible');
+        avvisoTimerId = null;
+    }, DURATA_AVVISO_MS);
+}
+
+document.getElementById('closeUpdateAlertBtn').addEventListener('click', () => {
+    document.getElementById('updateAlert').classList.remove('visible');
+    if (avvisoTimerId !== null) {
+        clearTimeout(avvisoTimerId);
+        avvisoTimerId = null;
+    }
+});
+
+function aggiornaBarraRefresh(statoCaricamento = false) {
+    const bar = document.getElementById('refreshBar');
+    if (window.location.protocol === 'file:') {
+        bar.style.display = 'none';
+        return;
+    }
+    bar.style.display = 'flex';
+
+    const dot = document.getElementById('refreshDot');
+    const status = document.getElementById('refreshStatus');
+    const toggleBtn = document.getElementById('toggleAutoRefreshBtn');
+
+    if (statoCaricamento) {
+        dot.className = 'refresh-dot loading';
+        status.textContent = 'Verifica aggiornamenti...';
+    } else if (!autoRefreshAttivo) {
+        dot.className = 'refresh-dot paused';
+        status.textContent = 'Auto in pausa';
+    } else if (document.hidden) {
+        dot.className = 'refresh-dot paused';
+        status.textContent = 'Scheda in background';
+    } else {
+        dot.className = 'refresh-dot';
+        status.textContent = `Aggiornamento tra ${secondiRimanenti}s`;
+    }
+
+    toggleBtn.textContent = autoRefreshAttivo ? 'Pausa' : 'Riprendi';
+}
+
+function inizializzaConDati(data, preservaStatoUtente = false) {
+    document.getElementById('localFallback').style.display = 'none';
+
+    const titolo = data.titoloEvento || "Classifiche Gara Roller";
+    document.getElementById('titoloEvento').innerText = titolo;
+    document.title = titolo;
+
     const subEl = document.getElementById('sottotitoloEvento');
     if (data.sottotitoloEvento) {
         subEl.innerText = data.sottotitoloEvento;
@@ -99,82 +351,176 @@ function inizializzaDati(data) {
         subEl.style.display = 'none';
     }
 
-    const headerGrid = document.getElementById('headerLogosGrid');
-    const altezzaLogo = (typeof data.altezzaLogoSocieta === 'number')
-        ? Math.min(240, Math.max(36, data.altezzaLogoSocieta))
-        : 85;
-    headerGrid.style.setProperty('--club-logo-max-h', `${altezzaLogo}px`);
-    headerGrid.style.setProperty('--club-logo-max-w', `${Math.round(altezzaLogo * 3.2)}px`);
-    headerGrid.style.setProperty('--club-logo-gap', `${Math.round(Math.max(12, altezzaLogo * 0.24))}px`);
-
-    const listaLoghiHeader = Array.isArray(data.loghiSocieta)
-        ? data.loghiSocieta
+    const headerLogosEl = document.getElementById('headerLogos');
+    const loghiHeader = (Array.isArray(data.loghiSocieta) && data.loghiSocieta.length > 0)
+        ? data.loghiSocieta.filter(Boolean)
         : (data.logoSocieta ? [data.logoSocieta] : []);
 
-    if (listaLoghiHeader.length > 0) {
-        headerGrid.innerHTML = listaLoghiHeader.map((src, idx) => `<img src="${src}" alt="Logo ${idx + 1}">`).join('');
-        headerGrid.style.display = 'flex';
+    if (loghiHeader.length > 0) {
+        const hLogo = typeof data.altezzaLogoSocieta === 'number'
+            ? Math.min(240, Math.max(36, data.altezzaLogoSocieta))
+            : 85;
+        const maxWLogo = Math.round(hLogo * 3.2);
+        const gapLogo = Math.max(10, Math.round(hLogo * 0.16));
+        headerLogosEl.style.gap = `${gapLogo}px`;
+        headerLogosEl.innerHTML = loghiHeader
+            .map((src, idx) => `<img src="${src}" alt="Logo ${idx + 1}" style="max-height:${hLogo}px; max-width:${maxWLogo}px;">`)
+            .join('');
+        headerLogosEl.style.display = 'flex';
     } else {
-        headerGrid.innerHTML = '';
-        headerGrid.style.display = 'none';
+        headerLogosEl.innerHTML = '';
+        headerLogosEl.style.display = 'none';
     }
 
-    const footerEl = document.getElementById('sponsorsFooter');
-    const gridEl = document.getElementById('sponsorsGrid');
-    const altezza = (typeof data.altezzaLoghiSponsor === 'number')
-        ? Math.min(180, Math.max(24, data.altezzaLoghiSponsor))
-        : 56;
-    const larghezza = Math.round(altezza * 3.2);
-    const pad = Math.round(Math.max(10, altezza * 0.34));
-    const gap = Math.round(Math.max(10, altezza * 0.36));
+    const sponsorFooter = document.getElementById('sponsorFooter');
+    const sponsorGrid = document.getElementById('sponsorGrid');
+    const sponsors = Array.isArray(data.loghiSponsor) ? data.loghiSponsor.filter(Boolean) : [];
+    if (sponsors.length > 0) {
+        const h = typeof data.altezzaLoghiSponsor === 'number'
+            ? Math.min(180, Math.max(24, data.altezzaLoghiSponsor))
+            : 56;
+        const maxW = Math.round(h * 3.2);
+        const padV = Math.max(10, Math.round(h * 0.28));
+        const gapV = Math.max(10, Math.round(h * 0.28));
+        const gapH = Math.max(14, Math.round(h * 0.4));
 
-    footerEl.style.setProperty('--sponsor-max-h', `${altezza}px`);
-    footerEl.style.setProperty('--sponsor-max-w', `${larghezza}px`);
-    footerEl.style.setProperty('--footer-pad', `${pad}px`);
-    footerEl.style.setProperty('--sponsor-gap', `${gap}px`);
-
-    if (Array.isArray(data.loghiSponsor) && data.loghiSponsor.length > 0) {
-        gridEl.innerHTML = data.loghiSponsor.map((src, idx) => `<img src="${src}" alt="Partner ${idx + 1}">`).join('');
-        footerEl.style.display = 'block';
+        sponsorFooter.style.padding = `${padV}px 14px`;
+        sponsorGrid.style.gap = `${gapV}px ${gapH}px`;
+        sponsorGrid.innerHTML = sponsors
+            .map((src, idx) => `<img src="${src}" alt="Sponsor ${idx + 1}" style="max-height:${h}px; max-width:${maxW}px;">`)
+            .join('');
+        sponsorFooter.style.display = 'block';
     } else {
-        footerEl.style.display = 'none';
+        sponsorGrid.innerHTML = '';
+        sponsorFooter.style.display = 'none';
     }
 
     datiGara = data.categorie || {};
-    document.getElementById('infoAggiornamento').innerText = `Ultimo aggiornamento: ore ${data.ultimoAggiornamento || '--:--'}`;
-    document.getElementById('localFallbackBox').style.display = 'none';
-    
+    document.getElementById('infoAggiornamento').innerText = data.ultimoAggiornamento
+        ? `Ultimo aggiornamento: ore ${data.ultimoAggiornamento}`
+        : '';
+
     const categorie = Object.keys(datiGara);
-    if (categorie.length > 0) {
-        document.getElementById('cercaAtleta').style.display = 'block';
-        selezionaCategoria(categorie[0]);
-    } else {
+    if (categorie.length === 0) {
+        catAttiva = "";
+        vistaAttiva = "";
+        document.getElementById('tabsCategorie').innerHTML = '';
+        document.getElementById('tabsSpecialita').innerHTML = '';
+        document.getElementById('combInfoBanner').style.display = 'none';
         document.getElementById('listaRisultati').innerHTML = "<p style='text-align:center'>Nessuna classifica pubblicata.</p>";
+        return;
+    }
+
+    if (preservaStatoUtente && catAttiva && datiGara[catAttiva]) {
+        const catData = datiGara[catAttiva];
+        const nomiSpec = Object.keys(catData.specialita || {});
+        const combDisponibile = Boolean(catData.combinata && catData.combinata.length > 0);
+        const vistaAncoraValida = (vistaAttiva === "COMBINATA" && combDisponibile)
+            || (vistaAttiva && nomiSpec.includes(vistaAttiva));
+
+        if (!vistaAncoraValida) {
+            vistaAttiva = combDisponibile ? "COMBINATA" : (nomiSpec[0] || "");
+        }
+        renderTabsCategorie();
+        renderTabsSpecialita();
+        renderClassifica();
+    } else {
+        selezionaCategoria(categorie[0]);
     }
 }
 
-fetch('classifica.json?t=' + new Date().getTime())
-    .then(res => {
-        if (!res.ok) throw new Error("HTTP error");
-        return res.json();
-    })
-    .then(data => inizializzaDati(data))
-    .catch(() => {
-        document.getElementById('infoAggiornamento').innerText = "In attesa dei dati...";
-        document.getElementById('localFallbackBox').style.display = 'block';
-        if (window.location.protocol !== 'file:') {
-            document.getElementById('fallbackMsg').innerText = "File classifica.json non trovato online. Puoi caricarlo manualmente per visualizzarlo:";
-        }
-    });
+function caricaClassificaRemota(preservaStatoUtente = false) {
+    if (richiestaInCorso || window.location.protocol === 'file:') return;
+    richiestaInCorso = true;
+    aggiornaBarraRefresh(true);
 
-document.getElementById('manualJsonInput').addEventListener('change', (e) => {
+    fetch('classifica.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        })
+        .then(rawText => {
+            if (rawText !== ultimoPayloadRaw) {
+                const avevaGiaDati = Boolean(ultimoPayloadRaw);
+                const parsed = JSON.parse(rawText);
+                ultimoPayloadRaw = rawText;
+                inizializzaConDati(parsed, preservaStatoUtente);
+                if (avevaGiaDati) {
+                    mostraAvvisoAggiornamento(parsed.ultimoAggiornamento);
+                }
+            }
+        })
+        .catch(() => {
+            if (!ultimoPayloadRaw) {
+                document.getElementById('infoAggiornamento').innerText = "In attesa dei primi risultati ufficiali...";
+            }
+        })
+        .finally(() => {
+            richiestaInCorso = false;
+            secondiRimanenti = INTERVALLO_AGGIORNAMENTO_SEC;
+            aggiornaBarraRefresh(false);
+        });
+}
+
+function avviaTimerAutoRefresh() {
+    if (timerId !== null || window.location.protocol === 'file:') return;
+    aggiornaBarraRefresh(false);
+    timerId = setInterval(() => {
+        if (!autoRefreshAttivo || document.hidden || richiestaInCorso) {
+            aggiornaBarraRefresh(false);
+            return;
+        }
+        secondiRimanenti -= 1;
+        if (secondiRimanenti <= 0) {
+            caricaClassificaRemota(true);
+        } else {
+            aggiornaBarraRefresh(false);
+        }
+    }, 1000);
+}
+
+document.getElementById('manualRefreshBtn').addEventListener('click', () => {
+    caricaClassificaRemota(Boolean(ultimoPayloadRaw));
+});
+
+document.getElementById('toggleAutoRefreshBtn').addEventListener('click', () => {
+    autoRefreshAttivo = !autoRefreshAttivo;
+    if (autoRefreshAttivo) {
+        secondiRimanenti = INTERVALLO_AGGIORNAMENTO_SEC;
+    }
+    aggiornaBarraRefresh(false);
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && autoRefreshAttivo && window.location.protocol !== 'file:') {
+        caricaClassificaRemota(Boolean(ultimoPayloadRaw));
+    } else {
+        aggiornaBarraRefresh(false);
+    }
+});
+
+if (window.location.protocol === 'file:') {
+    document.getElementById('infoAggiornamento').innerText = "Apri il file classifica.json per visualizzare l'anteprima:";
+    document.getElementById('localFallback').style.display = 'block';
+} else {
+    caricaClassificaRemota(false);
+    avviaTimerAutoRefresh();
+}
+
+document.getElementById('jsonFilePicker').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = event => {
+    reader.onload = ev => {
         try {
-            const data = JSON.parse(event.target.result);
-            inizializzaDati(data);
+            const rawText = ev.target.result;
+            const avevaGiaDati = Boolean(ultimoPayloadRaw) && rawText !== ultimoPayloadRaw;
+            const data = JSON.parse(rawText);
+            ultimoPayloadRaw = rawText;
+            inizializzaConDati(data, avevaGiaDati);
+            if (avevaGiaDati) {
+                mostraAvvisoAggiornamento(data.ultimoAggiornamento);
+            }
         } catch (err) {
             alert("Il file selezionato non è un JSON valido.");
         }
@@ -186,11 +532,13 @@ function selezionaCategoria(cat) {
     catAttiva = cat;
     const catData = datiGara[cat];
     const nomiSpec = Object.keys(catData.specialita || {});
-    
+
     if (catData.combinata && catData.combinata.length > 0) {
         vistaAttiva = "COMBINATA";
     } else if (nomiSpec.length > 0) {
         vistaAttiva = nomiSpec[0];
+    } else {
+        vistaAttiva = "";
     }
 
     document.getElementById('cercaAtleta').value = '';
@@ -207,83 +555,113 @@ function selezionaVista(vista) {
 
 function renderTabsCategorie() {
     const container = document.getElementById('tabsCategorie');
-    container.innerHTML = Object.keys(datiGara).map(cat => `
-        <button class="cat-btn ${cat === catAttiva ? 'active' : ''}" onclick="selezionaCategoria('${cat}')">
-            ${cat}
-        </button>
-    `).join('');
+    container.innerHTML = '';
+    Object.keys(datiGara).forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `cat-btn ${cat === catAttiva ? 'active' : ''}`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => selezionaCategoria(cat));
+        container.appendChild(btn);
+    });
 }
 
 function renderTabsSpecialita() {
     const container = document.getElementById('tabsSpecialita');
     const catData = datiGara[catAttiva];
     const nomiSpec = Object.keys(catData.specialita || {});
-    let html = '';
+    container.innerHTML = '';
 
     if (catData.combinata && catData.combinata.length > 0) {
-        html += `<button class="spec-btn comb-btn ${vistaAttiva === 'COMBINATA' ? 'active' : ''}" onclick="selezionaVista('COMBINATA')">🥇 Combinata (Totale)</button>`;
+        const specComb = getSpecialitaCombinata(catData);
+        const btn = document.createElement('button');
+        btn.className = `spec-btn comb-btn ${vistaAttiva === 'COMBINATA' ? 'active' : ''}`;
+        btn.textContent = `🥇 Combinata (${specComb.length} gare)`;
+        btn.addEventListener('click', () => selezionaVista('COMBINATA'));
+        container.appendChild(btn);
     }
 
     nomiSpec.forEach(spec => {
-        html += `<button class="spec-btn ${vistaAttiva === spec ? 'active' : ''}" onclick="selezionaVista('${spec}')">${spec}</button>`;
+        const btn = document.createElement('button');
+        btn.className = `spec-btn ${vistaAttiva === spec ? 'active' : ''}`;
+        btn.textContent = spec;
+        btn.addEventListener('click', () => selezionaVista(spec));
+        container.appendChild(btn);
     });
-
-    container.innerHTML = html;
 }
 
 function renderClassifica() {
     const filtro = document.getElementById('cercaAtleta').value.toLowerCase();
     const catData = datiGara[catAttiva];
     const container = document.getElementById('listaRisultati');
+    const banner = document.getElementById('combInfoBanner');
+    if (!catData) return;
 
     if (vistaAttiva === "COMBINATA") {
         const lista = catData.combinata || [];
-        const nomiSpec = Object.keys(catData.specialita || {});
-        const filtrati = lista.filter(a => a.nome.toLowerCase().includes(filtro) || String(a.pettorina).includes(filtro));
+        const specComb = getSpecialitaCombinata(catData);
+        if (specComb.length > 0) {
+            banner.innerHTML = `Somma tempi delle specialit&agrave;: <strong>${specComb.map(escapeHtml).join(' + ')}</strong>`;
+            banner.style.display = 'block';
+        } else {
+            banner.style.display = 'none';
+        }
+
+        const filtrati = lista.filter(a =>
+            String(a.nome).toLowerCase().includes(filtro) ||
+            String(a.pettorina).toLowerCase().includes(filtro)
+        );
 
         container.innerHTML = filtrati.map(a => {
-            let isDsq = Boolean(a.dsq);
-            let medaglia = !isDsq && a.completo && a.posizione === 1 ? 'gold' : !isDsq && a.completo && a.posizione === 2 ? 'silver' : !isDsq && a.completo && a.posizione === 3 ? 'bronze' : (isDsq ? 'dsq-pos' : '');
-            let posLabel = isDsq ? 'DSQ' : (a.completo ? `${a.posizione}°` : 'NC');
-            let badgePett = a.pettorina && a.pettorina !== '-' ? `<span class="bib">#${a.pettorina}</span>` : '';
-            let parziali = nomiSpec.map(s => `${s}: <strong>${a.dettaglioSpecialita[s] || 'Assente'}</strong>`).join(' · ');
-            let cardClass = isDsq ? 'dsq-card' : (!a.completo ? 'incomplete' : '');
-            let timeClass = isDsq ? 'dsq-time' : 'comb-time';
+            const isDsq = Boolean(a.dsq);
+            const medaglia = !isDsq && a.completo && a.posizione === 1 ? 'gold'
+                : !isDsq && a.completo && a.posizione === 2 ? 'silver'
+                : !isDsq && a.completo && a.posizione === 3 ? 'bronze'
+                : (isDsq ? 'dsq-pos' : '');
+            const posLabel = isDsq ? 'DSQ' : (a.completo ? `${a.posizione}°` : 'NC');
+            const badgePett = a.pettorina && a.pettorina !== '-' ? `<span class="bib">#${escapeHtml(a.pettorina)}</span>` : '';
+            const parziali = specComb.map(s => `${escapeHtml(s)}: <strong>${escapeHtml((a.dettaglioSpecialita && a.dettaglioSpecialita[s]) || 'Assente')}</strong>`).join(' · ');
+            const cardClass = isDsq ? 'card dsq-card' : (!a.completo ? 'card incomplete' : 'card');
+            const timeClass = isDsq ? 'tempo dsq-time' : 'tempo comb-time';
 
             return `
-                <div class="card ${cardClass}">
+                <div class="${cardClass}">
                     <div class="pos ${medaglia}">${posLabel}</div>
                     <div class="info">
-                        <div class="nome-row">${badgePett}<span class="nome">${a.nome}</span></div>
+                        <div class="nome-row">${badgePett}<span class="nome">${escapeHtml(a.nome)}</span></div>
                         <div class="detail">${parziali}</div>
                     </div>
-                    <div class="tempo ${timeClass}">${a.tempoTotale}</div>
+                    <div class="${timeClass}">${escapeHtml(a.tempoTotale)}</div>
                 </div>
             `;
         }).join('');
     } else {
+        banner.style.display = 'none';
         const lista = (catData.specialita && catData.specialita[vistaAttiva]) || [];
-        const filtrati = lista.filter(a => a.nome.toLowerCase().includes(filtro) || String(a.pettorina).includes(filtro));
+        const filtrati = lista.filter(a =>
+            String(a.nome).toLowerCase().includes(filtro) ||
+            String(a.pettorina).toLowerCase().includes(filtro)
+        );
 
         container.innerHTML = filtrati.map(a => {
-            let isDsq = Boolean(a.dsq);
-            let isCompleto = !isDsq && a.completo !== false;
-            let medaglia = isCompleto && a.posizione === 1 ? 'gold' : isCompleto && a.posizione === 2 ? 'silver' : isCompleto && a.posizione === 3 ? 'bronze' : (isDsq ? 'dsq-pos' : '');
-            let posLabel = isDsq ? 'DSQ' : (isCompleto ? `${a.posizione}°` : 'NC');
-            let badgePett = a.pettorina && a.pettorina !== '-' ? `<span class="bib">#${a.pettorina}</span>` : '';
-            let penBadge = (!isDsq && a.penalitaSec > 0) ? `<span class="pen-tag">+${a.penalitaSec}s pen.</span>` : '';
-            let parziali = a.discese.map((t, i) => `M${i+1}: ${t}`).join(' · ');
-            let cardClass = isDsq ? 'dsq-card' : (!isCompleto ? 'incomplete' : '');
-            let timeClass = isDsq ? 'dsq-time' : '';
+            const isDsq = Boolean(a.dsq);
+            const medaglia = !isDsq && a.posizione === 1 ? 'gold'
+                : !isDsq && a.posizione === 2 ? 'silver'
+                : !isDsq && a.posizione === 3 ? 'bronze'
+                : (isDsq ? 'dsq-pos' : '');
+            const posLabel = isDsq ? 'DSQ' : (a.completo === false ? 'NC' : `${a.posizione}°`);
+            const badgePett = a.pettorina && a.pettorina !== '-' ? `<span class="bib">#${escapeHtml(a.pettorina)}</span>` : '';
+            const penBadge = (!isDsq && a.penalitaSec > 0) ? `<span class="pen-badge">+${escapeHtml(a.penalitaSec)}s pen.</span>` : '';
+            const cardClass = isDsq ? 'card dsq-card' : (a.completo === false ? 'card incomplete' : 'card');
+            const timeClass = isDsq ? 'tempo dsq-time' : 'tempo';
 
             return `
-                <div class="card ${cardClass}">
+                <div class="${cardClass}">
                     <div class="pos ${medaglia}">${posLabel}</div>
                     <div class="info">
-                        <div class="nome-row">${badgePett}<span class="nome">${a.nome}</span>${penBadge}</div>
-                        <div class="detail">${parziali}</div>
+                        <div class="nome-row">${badgePett}<span class="nome">${escapeHtml(a.nome)}</span>${penBadge}</div>
+                        <div class="detail">Run: ${(a.discese || []).map(escapeHtml).join(' · ')}</div>
                     </div>
-                    <div class="tempo">${a.tempo}</div>
+                    <div class="${timeClass}">${escapeHtml(a.tempo)}</div>
                 </div>
             `;
         }).join('');
